@@ -1,0 +1,926 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Flashcard Quiz App</title>
+
+    <!-- ============================================================
+    STYLES
+    ============================================================ -->
+    <style>
+        /* ---------- Reset & Base ---------- */
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+            background: linear-gradient(145deg, #f0f4ff 0%, #d9e2f0 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        /* ---------- App Container ---------- */
+        .app {
+            width: 100%;
+            max-width: 700px;
+            background: rgba(255, 255, 255, 0.75);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-radius: 40px;
+            padding: 32px 28px 28px;
+            box-shadow: 0 25px 50px -12px rgba(0, 20, 40, 0.25);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            transition: all 0.2s;
+        }
+
+        /* ---------- Header ---------- */
+        .app-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 22px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .app-header h1 {
+            font-size: 1.7rem;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            color: #1a2639;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .app-header h1 span {
+            background: #3b4e7a;
+            color: #fff;
+            font-size: 0.8rem;
+            font-weight: 600;
+            padding: 2px 12px;
+            border-radius: 30px;
+            letter-spacing: 0.3px;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        /* ---------- Buttons (shared) ---------- */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 30px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            background: #ffffff;
+            color: #1a2639;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.04);
+            border: 1px solid rgba(0, 0, 0, 0.06);
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 18px rgba(0, 20, 40, 0.12);
+        }
+
+        .btn:active {
+            transform: translateY(0px);
+        }
+
+        .btn-primary {
+            background: #2d3f66;
+            color: #fff;
+            border-color: #2d3f66;
+        }
+        .btn-primary:hover {
+            background: #1f2e4a;
+            border-color: #1f2e4a;
+        }
+
+        .btn-success {
+            background: #1e7b4a;
+            color: #fff;
+            border-color: #1e7b4a;
+        }
+        .btn-success:hover {
+            background: #14633a;
+            border-color: #14633a;
+        }
+
+        .btn-danger {
+            background: #b13e4b;
+            color: #fff;
+            border-color: #b13e4b;
+        }
+        .btn-danger:hover {
+            background: #932f3b;
+            border-color: #932f3b;
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 1.5px solid #b0c2d9;
+            color: #2d3f66;
+        }
+        .btn-outline:hover {
+            background: #e9eff8;
+            border-color: #8ba0be;
+        }
+
+        .btn-sm {
+            padding: 6px 14px;
+            font-size: 0.8rem;
+        }
+
+        .btn-icon {
+            padding: 8px 12px;
+            font-size: 1.1rem;
+            line-height: 1;
+        }
+
+        /* ---------- Flashcard ---------- */
+        .card-container {
+            perspective: 1200px;
+            margin: 18px 0 22px;
+        }
+
+        .flashcard {
+            position: relative;
+            width: 100%;
+            min-height: 280px;
+            background: #ffffff;
+            border-radius: 28px;
+            box-shadow: 0 12px 40px rgba(0, 10, 30, 0.10);
+            transition: box-shadow 0.3s;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 40px 30px;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.6);
+        }
+
+        .flashcard .card-content {
+            width: 100%;
+            transition: opacity 0.25s ease;
+        }
+
+        .flashcard .card-label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 1.2px;
+            color: #8899b8;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .flashcard .card-question {
+            font-size: 1.6rem;
+            font-weight: 600;
+            color: #0b1729;
+            line-height: 1.5;
+            word-break: break-word;
+        }
+
+        .flashcard .card-answer {
+            font-size: 1.5rem;
+            font-weight: 500;
+            color: #1e3b5a;
+            line-height: 1.5;
+            word-break: break-word;
+            margin-top: 4px;
+        }
+
+        .flashcard .answer-hidden .card-answer {
+            display: none;
+        }
+
+        .flashcard .answer-visible .card-answer {
+            display: block;
+            animation: fadeUp 0.35s ease;
+        }
+
+        .flashcard .answer-visible .card-question {
+            margin-bottom: 10px;
+        }
+
+        .flashcard .card-divider {
+            width: 50px;
+            height: 3px;
+            background: #d0def0;
+            border-radius: 6px;
+            margin: 14px auto 16px;
+        }
+
+        .flashcard .empty-state {
+            color: #7789aa;
+            font-size: 1.1rem;
+            padding: 20px 0;
+        }
+
+        .flashcard .empty-state .empty-icon {
+            font-size: 3.2rem;
+            display: block;
+            margin-bottom: 12px;
+            opacity: 0.6;
+        }
+
+        /* ---------- Show Answer Button ---------- */
+        .show-answer-wrapper {
+            display: flex;
+            justify-content: center;
+            margin-top: 6px;
+            margin-bottom: 16px;
+        }
+
+        .btn-show-answer {
+            background: #eef4ff;
+            border: 1.5px solid #c6d8f0;
+            color: #1f3a62;
+            padding: 12px 32px;
+            font-weight: 600;
+            border-radius: 40px;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            min-width: 160px;
+        }
+
+        .btn-show-answer:hover {
+            background: #dce8fc;
+            border-color: #a3bce0;
+            transform: scale(1.02);
+        }
+
+        .btn-show-answer:active {
+            transform: scale(0.97);
+        }
+
+        .btn-show-answer .answer-shown {
+            color: #1e7b4a;
+        }
+
+        /* ---------- Navigation ---------- */
+        .nav-controls {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin: 8px 0 18px;
+        }
+
+        .nav-controls .nav-btn {
+            padding: 10px 22px;
+            min-width: 90px;
+        }
+
+        .nav-counter {
+            font-size: 0.95rem;
+            font-weight: 500;
+            color: #2d405e;
+            background: rgba(255, 255, 255, 0.6);
+            padding: 6px 18px;
+            border-radius: 40px;
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(4px);
+            white-space: nowrap;
+        }
+
+        /* ---------- Action Bar ---------- */
+        .action-bar {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 8px;
+            padding-top: 16px;
+            border-top: 1px solid rgba(0, 0, 0, 0.05);
+        }
+
+        /* ---------- Modal ---------- */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(10, 20, 40, 0.5);
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            padding: 20px;
+            animation: fadeIn 0.2s ease;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal {
+            background: #ffffff;
+            border-radius: 32px;
+            max-width: 520px;
+            width: 100%;
+            padding: 32px 30px 28px;
+            box-shadow: 0 40px 80px rgba(0, 10, 30, 0.3);
+            animation: slideUp 0.3s ease;
+        }
+
+        .modal h2 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #0b1729;
+            margin-bottom: 20px;
+            letter-spacing: -0.3px;
+        }
+
+        .modal .form-group {
+            margin-bottom: 18px;
+        }
+
+        .modal .form-group label {
+            display: block;
+            font-weight: 600;
+            font-size: 0.85rem;
+            color: #2d405e;
+            margin-bottom: 5px;
+        }
+
+        .modal .form-group input,
+        .modal .form-group textarea {
+            width: 100%;
+            padding: 12px 16px;
+            border: 1.5px solid #d6e2f0;
+            border-radius: 16px;
+            font-size: 1rem;
+            font-family: inherit;
+            transition: border 0.2s;
+            background: #f9fcff;
+            resize: vertical;
+        }
+
+        .modal .form-group input:focus,
+        .modal .form-group textarea:focus {
+            outline: none;
+            border-color: #2d3f66;
+            box-shadow: 0 0 0 4px rgba(45, 63, 102, 0.08);
+        }
+
+        .modal .form-group textarea {
+            min-height: 80px;
+        }
+
+        .modal .modal-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+            margin-top: 22px;
+        }
+
+        .modal .modal-actions .btn {
+            min-width: 80px;
+        }
+
+        /* ---------- Animations ---------- */
+        @keyframes fadeUp {
+            0% {
+                opacity: 0;
+                transform: translateY(12px);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeIn {
+            0% {
+                opacity: 0;
+            }
+            100% {
+                opacity: 1;
+            }
+        }
+
+        @keyframes slideUp {
+            0% {
+                opacity: 0;
+                transform: translateY(30px) scale(0.97);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        /* ---------- Responsive ---------- */
+        @media (max-width: 600px) {
+            .app {
+                padding: 20px 16px 20px;
+                border-radius: 28px;
+            }
+
+            .app-header h1 {
+                font-size: 1.3rem;
+            }
+
+            .flashcard {
+                min-height: 200px;
+                padding: 28px 18px;
+            }
+
+            .flashcard .card-question {
+                font-size: 1.2rem;
+            }
+            .flashcard .card-answer {
+                font-size: 1.15rem;
+            }
+
+            .nav-controls .nav-btn {
+                padding: 8px 14px;
+                min-width: 60px;
+                font-size: 0.8rem;
+            }
+
+            .btn-show-answer {
+                padding: 10px 20px;
+                min-width: 120px;
+                font-size: 0.85rem;
+            }
+
+            .modal {
+                padding: 24px 18px 20px;
+            }
+
+            .action-bar .btn {
+                font-size: 0.8rem;
+                padding: 8px 14px;
+            }
+        }
+
+        @media (max-width: 400px) {
+            .app-header {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 8px;
+            }
+
+            .header-actions {
+                justify-content: stretch;
+            }
+
+            .header-actions .btn {
+                flex: 1;
+            }
+
+            .nav-controls {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- ============================================================
+    APP
+    ============================================================ -->
+    <div class="app" id="app">
+
+        <!-- Header -->
+        <header class="app-header">
+            <h1>
+                🧠 FlashQuiz
+                <span id="cardCount">0</span>
+            </h1>
+            <div class="header-actions">
+                <button class="btn btn-primary btn-sm" id="addBtn">＋ Add</button>
+            </div>
+        </header>
+
+        <!-- Flashcard -->
+        <div class="card-container">
+            <div class="flashcard" id="flashcard">
+                <div class="card-content" id="cardContent">
+                    <!-- Rendered by JS -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Show Answer Button -->
+        <div class="show-answer-wrapper">
+            <button class="btn-show-answer" id="showAnswerBtn">👁️ Show Answer</button>
+        </div>
+
+        <!-- Navigation -->
+        <div class="nav-controls">
+            <button class="btn btn-outline nav-btn" id="prevBtn">← Prev</button>
+            <span class="nav-counter" id="navCounter">0 / 0</span>
+            <button class="btn btn-outline nav-btn" id="nextBtn">Next →</button>
+        </div>
+
+        <!-- Action Bar -->
+        <div class="action-bar">
+            <button class="btn btn-outline btn-sm" id="editBtn">✏️ Edit</button>
+            <button class="btn btn-danger btn-sm" id="deleteBtn">🗑️ Delete</button>
+        </div>
+    </div>
+
+    <!-- ============================================================
+    MODAL (Add / Edit)
+    ============================================================ -->
+    <div class="modal-overlay" id="modalOverlay">
+        <div class="modal">
+            <h2 id="modalTitle">Add Flashcard</h2>
+            <form id="modalForm" autocomplete="off">
+                <div class="form-group">
+                    <label for="modalQuestion">Question</label>
+                    <input type="text" id="modalQuestion" placeholder="e.g. What is the capital of France?" required />
+                </div>
+                <div class="form-group">
+                    <label for="modalAnswer">Answer</label>
+                    <textarea id="modalAnswer" placeholder="e.g. Paris" rows="3" required></textarea>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-outline" id="modalCancelBtn">Cancel</button>
+                    <button type="submit" class="btn btn-primary" id="modalSaveBtn">Save</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ============================================================
+    JAVASCRIPT
+    ============================================================ -->
+    <script>
+        (function() {
+            'use strict';
+
+            // ---------- STATE ----------
+            let cards = [];
+            let currentIndex = 0;
+            let showAnswer = false;
+            let editingId = null; // null = add mode
+
+            // ---------- DOM REFS ----------
+            const $ = (sel) => document.querySelector(sel);
+            const $$ = (sel) => document.querySelectorAll(sel);
+
+            const cardContent = $('#cardContent');
+            const showAnswerBtn = $('#showAnswerBtn');
+            const prevBtn = $('#prevBtn');
+            const nextBtn = $('#nextBtn');
+            const navCounter = $('#navCounter');
+            const cardCount = $('#cardCount');
+
+            const addBtn = $('#addBtn');
+            const editBtn = $('#editBtn');
+            const deleteBtn = $('#deleteBtn');
+
+            const modalOverlay = $('#modalOverlay');
+            const modalTitle = $('#modalTitle');
+            const modalForm = $('#modalForm');
+            const modalQuestion = $('#modalQuestion');
+            const modalAnswer = $('#modalAnswer');
+            const modalCancelBtn = $('#modalCancelBtn');
+            const modalSaveBtn = $('#modalSaveBtn');
+
+            // ---------- LOCAL STORAGE ----------
+            function loadCards() {
+                try {
+                    const data = localStorage.getItem('flashcards');
+                    if (data) {
+                        cards = JSON.parse(data);
+                        if (!Array.isArray(cards)) cards = [];
+                    } else {
+                        // Seed with sample cards
+                        cards = [
+                            { id: generateId(), question: 'What is the capital of France?', answer: 'Paris' },
+                            { id: generateId(), question: 'What is 7 × 8?', answer: '56' },
+                            { id: generateId(), question: 'Who wrote "Romeo and Juliet"?', answer: 'William Shakespeare' },
+                            { id: generateId(), question: 'What is the chemical symbol for water?', answer: 'H₂O' },
+                        ];
+                    }
+                } catch {
+                    cards = [];
+                }
+                if (cards.length === 0) {
+                    // Ensure at least one card exists so the UI isn't totally empty
+                    cards.push({ id: generateId(), question: 'Add your first flashcard!', answer: 'Click "Add" to create one.' });
+                }
+                sortCards();
+                saveCards();
+            }
+
+            function saveCards() {
+                try {
+                    localStorage.setItem('flashcards', JSON.stringify(cards));
+                } catch {
+                    /* ignore */
+                }
+                updateUI();
+            }
+
+            function sortCards() {
+                cards.sort((a, b) => a.id - b.id);
+            }
+
+            function generateId() {
+                return Date.now() + Math.floor(Math.random() * 1000);
+            }
+
+            // ---------- RENDER ----------
+            function renderCard() {
+                if (!cards.length) {
+                    cardContent.innerHTML = `
+                        <div class="empty-state">
+                            <span class="empty-icon">📭</span>
+                            <p>No flashcards yet.</p>
+                            <p style="font-size:0.9rem; margin-top:6px;">Click <strong>＋ Add</strong> to create one.</p>
+                        </div>
+                    `;
+                    showAnswerBtn.style.display = 'none';
+                    return;
+                }
+
+                // Clamp index
+                if (currentIndex >= cards.length) currentIndex = cards.length - 1;
+                if (currentIndex < 0) currentIndex = 0;
+
+                const card = cards[currentIndex];
+                const isAnswerVisible = showAnswer && card.answer && card.answer.trim() !== '';
+
+                cardContent.innerHTML = `
+                    <div class="${isAnswerVisible ? 'answer-visible' : 'answer-hidden'}">
+                        <div class="card-label">Question</div>
+                        <div class="card-question">${escapeHtml(card.question || 'Untitled')}</div>
+                        <div class="card-divider"></div>
+                        <div class="card-label" style="margin-top:6px;">Answer</div>
+                        <div class="card-answer">${isAnswerVisible ? escapeHtml(card.answer) : '⋯'}</div>
+                    </div>
+                `;
+
+                showAnswerBtn.style.display = 'block';
+                showAnswerBtn.innerHTML = isAnswerVisible ?
+                    '🔒 Hide Answer' :
+                    '👁️ Show Answer';
+
+                // Update counter
+                navCounter.textContent = `${cards.length > 0 ? currentIndex + 1 : 0} / ${cards.length}`;
+                cardCount.textContent = cards.length;
+
+                // Enable/disable nav buttons
+                prevBtn.disabled = currentIndex <= 0;
+                nextBtn.disabled = currentIndex >= cards.length - 1;
+                prevBtn.style.opacity = prevBtn.disabled ? '0.4' : '1';
+                nextBtn.style.opacity = nextBtn.disabled ? '0.4' : '1';
+
+                // Enable/disable edit/delete
+                const hasCards = cards.length > 0;
+                editBtn.disabled = !hasCards;
+                deleteBtn.disabled = !hasCards;
+                editBtn.style.opacity = hasCards ? '1' : '0.4';
+                deleteBtn.style.opacity = hasCards ? '1' : '0.4';
+            }
+
+            function updateUI() {
+                renderCard();
+            }
+
+            // ---------- HELPERS ----------
+            function escapeHtml(text) {
+                if (!text) return '';
+                const map = {
+                    '&': '&amp;',
+                    '<': '&lt;',
+                    '>': '&gt;',
+                    '"': '&quot;',
+                    "'": '&#039;'
+                };
+                return String(text).replace(/[&<>"']/g, function(m) { return map[m]; });
+            }
+
+            // ---------- NAVIGATION ----------
+            function goToPrev() {
+                if (currentIndex > 0) {
+                    currentIndex--;
+                    showAnswer = false;
+                    renderCard();
+                }
+            }
+
+            function goToNext() {
+                if (currentIndex < cards.length - 1) {
+                    currentIndex++;
+                    showAnswer = false;
+                    renderCard();
+                }
+            }
+
+            function toggleShowAnswer() {
+                if (!cards.length) return;
+                const card = cards[currentIndex];
+                if (!card.answer || card.answer.trim() === '') {
+                    // If answer is empty, just show a hint
+                    showAnswer = !showAnswer;
+                    renderCard();
+                    return;
+                }
+                showAnswer = !showAnswer;
+                renderCard();
+            }
+
+            // ---------- CRUD ----------
+            function openModal(mode, cardData) {
+                editingId = null;
+                if (mode === 'add') {
+                    modalTitle.textContent = '➕ Add Flashcard';
+                    modalQuestion.value = '';
+                    modalAnswer.value = '';
+                    modalSaveBtn.textContent = 'Add Card';
+                } else if (mode === 'edit' && cardData) {
+                    modalTitle.textContent = '✏️ Edit Flashcard';
+                    modalQuestion.value = cardData.question || '';
+                    modalAnswer.value = cardData.answer || '';
+                    editingId = cardData.id;
+                    modalSaveBtn.textContent = 'Update Card';
+                }
+                modalOverlay.classList.add('active');
+                // Focus first input after a tiny delay for smooth transition
+                setTimeout(() => modalQuestion.focus(), 150);
+            }
+
+            function closeModal() {
+                modalOverlay.classList.remove('active');
+                editingId = null;
+            }
+
+            function handleModalSubmit(e) {
+                e.preventDefault();
+                const question = modalQuestion.value.trim();
+                const answer = modalAnswer.value.trim();
+
+                if (!question) {
+                    modalQuestion.focus();
+                    modalQuestion.style.borderColor = '#b13e4b';
+                    setTimeout(() => modalQuestion.style.borderColor = '', 1200);
+                    return;
+                }
+
+                if (editingId !== null) {
+                    // Edit existing
+                    const index = cards.findIndex(c => c.id === editingId);
+                    if (index !== -1) {
+                        cards[index].question = question;
+                        cards[index].answer = answer || '(empty)';
+                        sortCards();
+                        // Keep current index pointing to the same card (find its new position)
+                        const newIndex = cards.findIndex(c => c.id === editingId);
+                        if (newIndex !== -1) currentIndex = newIndex;
+                        saveCards();
+                    }
+                } else {
+                    // Add new
+                    const newCard = {
+                        id: generateId(),
+                        question: question,
+                        answer: answer || '(empty)',
+                    };
+                    cards.push(newCard);
+                    sortCards();
+                    currentIndex = cards.findIndex(c => c.id === newCard.id);
+                    if (currentIndex === -1) currentIndex = cards.length - 1;
+                    showAnswer = false;
+                    saveCards();
+                }
+                closeModal();
+            }
+
+            function deleteCurrentCard() {
+                if (!cards.length) return;
+                if (currentIndex >= cards.length) return;
+
+                const card = cards[currentIndex];
+                if (!confirm(`Delete this flashcard?\n\nQuestion: "${card.question}"`)) return;
+
+                cards.splice(currentIndex, 1);
+                if (cards.length === 0) {
+                    // Add a placeholder so the UI isn't empty
+                    cards.push({ id: generateId(), question: 'Add your first flashcard!', answer: 'Click "Add" to create one.' });
+                    currentIndex = 0;
+                } else if (currentIndex >= cards.length) {
+                    currentIndex = cards.length - 1;
+                }
+                showAnswer = false;
+                saveCards();
+            }
+
+            function editCurrentCard() {
+                if (!cards.length) return;
+                if (currentIndex >= cards.length) return;
+                const card = cards[currentIndex];
+                openModal('edit', card);
+            }
+
+            // ---------- KEYBOARD SHORTCUTS ----------
+            function handleKeydown(e) {
+                // Ignore if modal is open
+                if (modalOverlay.classList.contains('active')) {
+                    if (e.key === 'Escape') closeModal();
+                    return;
+                }
+
+                switch (e.key) {
+                    case 'ArrowLeft':
+                        e.preventDefault();
+                        goToPrev();
+                        break;
+                    case 'ArrowRight':
+                        e.preventDefault();
+                        goToNext();
+                        break;
+                    case ' ':
+                    case 'Space':
+                        e.preventDefault();
+                        toggleShowAnswer();
+                        break;
+                    case 'Enter':
+                        if (e.ctrlKey || e.metaKey) {
+                            e.preventDefault();
+                            toggleShowAnswer();
+                        }
+                        break;
+                    case 'Delete':
+                    case 'Backspace':
+                        if (e.ctrlKey || e.metaKey) {
+                            e.preventDefault();
+                            deleteCurrentCard();
+                        }
+                        break;
+                }
+            }
+
+            // ---------- INIT ----------
+            function init() {
+                loadCards();
+
+                // Event listeners
+                prevBtn.addEventListener('click', goToPrev);
+                nextBtn.addEventListener('click', goToNext);
+                showAnswerBtn.addEventListener('click', toggleShowAnswer);
+
+                addBtn.addEventListener('click', () => openModal('add'));
+                editBtn.addEventListener('click', editCurrentCard);
+                deleteBtn.addEventListener('click', deleteCurrentCard);
+
+                modalCancelBtn.addEventListener('click', closeModal);
+                modalOverlay.addEventListener('click', (e) => {
+                    if (e.target === modalOverlay) closeModal();
+                });
+                modalForm.addEventListener('submit', handleModalSubmit);
+
+                // Keyboard
+                document.addEventListener('keydown', handleKeydown);
+
+                // Re-render on resize (just in case)
+                window.addEventListener('resize', () => { /* no-op, but keeps things fresh */ });
+
+                // Initial render
+                updateUI();
+            }
+
+            // Go when DOM is ready
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', init);
+            } else {
+                init();
+            }
+
+        })();
+    </script>
+
+</body>
+</html>
